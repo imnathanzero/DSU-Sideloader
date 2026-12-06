@@ -69,18 +69,28 @@ class DSUInstaller(
         }
     }
 
-    private val UNSUPPORTED_PARTITIONS: List<String> = listOf(
-        "vbmeta",
-        "boot",
-        "userdata",
-        "dtbo",
-        "super_empty",
-        "system_other",
-        "scratch",
-    )
+    companion object {
+        private val UNSUPPORTED_PARTITIONS: List<String> = listOf(
+            "vbmeta",
+            "boot",
+            "userdata",
+            "dtbo",
+            "super_empty",
+            "system_other",
+            "scratch",
+        )
 
-    private fun isPartitionSupported(partitionName: String): Boolean =
-        !UNSUPPORTED_PARTITIONS.contains(partitionName)
+        internal fun isPartitionSupported(partitionName: String): Boolean =
+            !UNSUPPORTED_PARTITIONS.contains(partitionName)
+
+        internal fun shouldInstallEntry(name: String): Boolean {
+            if (!name.endsWith(".img")) {
+                return false
+            }
+            val partitionName = name.substringBeforeLast(".").substringAfterLast("/")
+            return isPartitionSupported(partitionName)
+        }
+    }
 
     private fun getFdDup(sharedMemory: SharedMemory): ParcelFileDescriptor {
         return HiddenApiBypass.invoke(
@@ -88,14 +98,6 @@ class DSUInstaller(
             sharedMemory,
             "getFdDup",
         ) as ParcelFileDescriptor
-    }
-
-    private fun shouldInstallEntry(name: String): Boolean {
-        if (!name.endsWith(".img")) {
-            return false
-        }
-        val partitionName = name.substringBeforeLast(".").substringAfterLast("/")
-        return isPartitionSupported(partitionName)
     }
 
     private fun publishProgress(bytesRead: Long, totalBytes: Long, partition: String) {
