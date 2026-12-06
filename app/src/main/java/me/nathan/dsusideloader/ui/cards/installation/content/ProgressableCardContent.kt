@@ -33,8 +33,8 @@ fun ProgressableCardContent(
             LinearProgressIndicator(modifier = progressBarModifier)
         } else {
             LinearProgressIndicator(
+                progress = { progress },
                 modifier = progressBarModifier,
-                progress = progress,
             )
         }
     }

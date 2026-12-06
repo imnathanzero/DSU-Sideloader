@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.system.exitProcess
 import kotlinx.coroutines.flow.collectLatest
 import me.nathan.dsusideloader.R
@@ -35,7 +36,6 @@ import me.nathan.dsusideloader.ui.sdialogs.ConfirmInstallationSheet
 import me.nathan.dsusideloader.ui.sdialogs.DiscardDSUSheet
 import me.nathan.dsusideloader.ui.sdialogs.ViewLogsBottomSheet
 import me.nathan.dsusideloader.ui.util.KeepScreenOn
-import me.nathan.dsusideloader.util.collectAsStateWithLifecycle
 
 object HomeLinks {
     const val DSU_LEARN_MORE = "https://developer.android.com/topic/dsu"

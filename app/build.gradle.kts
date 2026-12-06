@@ -1,5 +1,6 @@
 import java.util.Base64
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 fun getReleaseSigningConfig(): File {
     return File(".sign/dsu_sideloader.prop")
@@ -91,11 +92,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    kotlinOptions {
-        jvmTarget = "21"
-    }
     kotlin {
         jvmToolchain(21)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_21)
+        }
     }
     buildFeatures {
         aidl = true
@@ -136,6 +137,7 @@ dependencies {
     implementation(AndroidX.fragment.ktx)
     implementation(AndroidX.preference.ktx)
     implementation(AndroidX.lifecycle.runtime.ktx)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     implementation(Google.dagger.hilt.android)
     implementation(AndroidX.hilt.navigationCompose)

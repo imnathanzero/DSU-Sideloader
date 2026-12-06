@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collectLatest
 import me.nathan.dsusideloader.R
 import me.nathan.dsusideloader.ui.cards.AppInfoCard
@@ -21,7 +22,6 @@ import me.nathan.dsusideloader.ui.components.SimpleCard
 import me.nathan.dsusideloader.ui.components.Title
 import me.nathan.dsusideloader.ui.components.TopBar
 import me.nathan.dsusideloader.ui.screen.Destinations
-import me.nathan.dsusideloader.util.collectAsStateWithLifecycle
 
 object AboutLinks {
     const val CONTRIBUTORS_URL = "https://github.com/imnathanzero/DSU-Sideloader/graphs/contributors"
