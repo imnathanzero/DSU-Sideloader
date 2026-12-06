@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.collectLatest
 import me.nathan.dsusideloader.R
-import me.nathan.dsusideloader.ui.cards.updater.UpdaterCard
+import me.nathan.dsusideloader.ui.cards.AppInfoCard
 import me.nathan.dsusideloader.ui.components.ApplicationScreen
 import me.nathan.dsusideloader.ui.components.PreferenceItem
 import me.nathan.dsusideloader.ui.components.SimpleCard
@@ -24,8 +24,8 @@ import me.nathan.dsusideloader.ui.screen.Destinations
 import me.nathan.dsusideloader.util.collectAsStateWithLifecycle
 
 object AboutLinks {
-    const val CONTRIBUTORS_URL = "https://github.com/VegaBobo/DSU-Sideloader/graphs/contributors"
-    const val REPOSITORY_URL = "https://github.com/VegaBobo/DSU-Sideloader"
+    const val CONTRIBUTORS_URL = "https://github.com/imnathanzero/DSU-Sideloader/graphs/contributors"
+    const val REPOSITORY_URL = "https://github.com/imnathanzero/DSU-Sideloader"
     const val WSTXDA_GITHUB = "https://github.com/WSTxda"
     const val VEGABOBO_GITHUB = "https://github.com/VegaBobo"
 }
@@ -73,13 +73,8 @@ fun AboutScreen(
             )
         },
     ) {
-        UpdaterCard(
-            uiState = uiState.updaterCardState,
-            isUpdaterAvailable = uiState.isUpdaterAvailable,
+        AppInfoCard(
             onClickImage = { aboutViewModel.onClickImage() },
-            onClickCheckUpdates = { aboutViewModel.onClickCheckUpdates() },
-            onClickDownloadUpdate = { aboutViewModel.onClickDownloadUpdate() },
-            onClickViewChangelog = { uriHandler.openUri(aboutViewModel.response.changelogUrl) },
         )
         Title(
             stringResource(id = R.string.application),

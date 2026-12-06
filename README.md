@@ -2,8 +2,8 @@
 
 A simple app made to help users easily install GSIs via DSU's Android feature.
 <div>
-<img src="https://raw.githubusercontent.com/VegaBobo/DSU-Sideloader/master/other/preview_1.png" alt="preview" width="200"/>  
-<img src="https://raw.githubusercontent.com/VegaBobo/DSU-Sideloader/master/other/preview_2.png" alt="preview" width="200"/>  
+<img src="https://raw.githubusercontent.com/imnathanzero/DSU-Sideloader/master/other/preview_1.png" alt="preview" width="200"/>  
+<img src="https://raw.githubusercontent.com/imnathanzero/DSU-Sideloader/master/other/preview_2.png" alt="preview" width="200"/>  
 </div>
 
 ## Requirements
@@ -20,12 +20,8 @@ Google GSIs: https://developer.android.com/topic/generic-system-image/releases
 
 ## Downloads
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/vegabobo.dsusideloader/)
-
-Or download the latest APK from the [Releases Section](https://github.com/VegaBobo/DSU-Sideloader/releases/latest).
-For testing builds, you can check artifacts at [Actions](https://github.com/VegaBobo/DSU-Sideloader/actions) tab
+Download the latest APK from the [Releases Section](https://github.com/imnathanzero/DSU-Sideloader/releases/latest).
+For testing builds, you can check artifacts at the [Actions](https://github.com/imnathanzero/DSU-Sideloader/actions) tab.
 
 ## How to use?
 1. Install app
@@ -34,8 +30,7 @@ For testing builds, you can check artifacts at [Actions](https://github.com/Vega
 3. Select a GSI to install  
    **accepted formats are: gz, xz, img and zip (only DSU packages)
 4. You can customize installation as you want  
-   **like changing userdata size for dynamic system*  
-   **changing gsi file size is not recommended (let app do it automatically)*
+   **like changing userdata size for dynamic system*
 5. Tap on "Install"
 6. Wait until finishes! (it may take a some time)
 7. Once it finishes, next step may vary:
@@ -61,24 +56,20 @@ DSU Sideloader support multiple operation modes, they will define how our app wi
 - All features avaiable in Shizuku, however, does not require any special permissions
 - DynamicSystem API features (check if DSU is installed, reboot to DSU, discard..., everthing directly from app)
 - Support built-in DSU installer ⁴ ⁵
-4. System mode: When running as system-app (Obtained by installing our Magisk module)
-- All features avaiable in Shizuku
-- Fixes for some common gsi/dsu-related SELinux denials
-- Custom gsid binary (can fix some installation errors in some devices ⁵ ⁶
-5. System/Root mode: When running as system-app with granted root permission (Obtained by installing our Magisk module and granting root permission)
+4. System mode: When running as a system app
+- All features available in Shizuku
+5. System/Root mode: When running as a system app with granted root permission
 - All features available in root and system operation mode
 
 ¹ Requires READ_LOGS permission.
 <br>
-² Partital support on Android 10 and 11.
+² Partial support on Android 10 and 11.
 <br>
 ³ Android 13 requires "One-time log access".
 <br>
 ⁴ Feature not supported on Android 10.
 <br>
-⁵ Experimental feature, built-in installer code is [here](https://github.com/VegaBobo/DSU-Sideloader/blob/master/app/src/main/java/vegabobo/dsusideloader/installer/root/DSUInstaller.kt).
-<br>
-⁶ Module including custom gsid binary is optional, changes made to AOSP gsid binary can be found [here](https://github.com/VegaBobo/DSU-Sideloader/tree/master/magisk-module/src/main/resources/aosp_patches).
+⁵ Experimental feature, built-in installer code is [here](https://github.com/imnathanzero/DSU-Sideloader/blob/master/app/src/main/java/me/nathan/dsusideloader/installer/root/DSUInstaller.kt).
 
 #### Recomendations
 
@@ -93,14 +84,12 @@ DSU Sideloader support multiple operation modes, they will define how our app wi
 1. DSU installation finishes with no errors, but device doesn't boot into installed DSU, what should i do?
 - It is likely that AVB is preventing device from booting installed images, try flashing disabled vbmeta, check [this](https://developer.android.com/topic/generic-system-image#flash-gsi) for more info.
 2. Why isn't possible to set a high userdata value?
-- The more storage you have free, the more you can use to be your userdata, some Android versions limit the maximum allowed for allocation (this limitation is 40%, and is not our app limitation, it is a thing from Android itself, you can use our custom gsid binary, which reduces this limitation to 20%, is possible to eliminate it, but no clue if there is some implications, so, i just decided to decrease it).
+- The more storage you have free, the more you can use to be your userdata, some Android versions limit the maximum allowed for allocation (this limitation is 40% and is enforced by Android itself, not by this app).
 3. Why "Unmount SD" option exists?
 - If available, DSU priorizes allocation in sdcard, but allocating in sdcard is not supported in some cases (it may depends on filesystem present on sd, and if the allocation in SD is allowed by OS itself), since allocating in SD may cause installation errors in some devices, that options is here to enforce allocation in device storage.
 4. Why built-in installer requires root?
 - Because it uses Android's internal DynamicSystem API, which requires "MANAGE_DYNAMIC_SYSTEM", which is a signature protection level, the convenient way to circumvent it, is by using root. shell (2000) has "INSTALL_DYNAMIC_SYSTEM", which is able to call DSU system-app (this one has "MANAGE_DYNAMIC_SYSTEM") to install images.
-5. How about updates?
-- Our app comes with a updater, you can check updates in "About" section.
-6. Other question? problem?
+5. Other question? problem?
 - Feel free to start a issue, for troubleshooting, don't forget to send logs (logs can be obtained on installation phase, directly on app, when operation mode support installation diagnostics).
 
 ## About DSU
@@ -135,4 +124,5 @@ To disable, use the same command, instead of `enable` , use `disable`
 
 For translators, we now have a Crowdin, feel free send your translations:
 <br>https://crowdin.com/translate/dsu-sideloader/<br>
-App icon made by [WSTxda](https://github.com/WSTxda)
+Originally created by [VegaBobo](https://github.com/VegaBobo/DSU-Sideloader).
+App icon made by [WSTxda](https://github.com/WSTxda).
