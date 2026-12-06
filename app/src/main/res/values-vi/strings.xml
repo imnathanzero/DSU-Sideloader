@@ -116,12 +116,6 @@
         About screen
     -->
     <string name="version_info">phiên bản %1$s (%2$d)</string>
-    <string name="check_updates_title">Kiểm tra cập nhật</string>
-    <string name="check_updates_text_idle">Nhấn để kiểm tra</string>
-    <string name="check_updates_text_found">Đã tìm thấy phiên bản %1$s mới</string>
-    <string name="check_updates_text_updated">Đang chạy phiên bản mới nhất</string>
-    <string name="changelog">Changelog</string>
-    <string name="download">Tải xuống</string>
     <string name="application">Phần mềm</string>
     <string name="github_repo">Kho lưu trữ GitHub</string>
     <string name="github_repo_description">Mã nguồn trên GitHub</string>
