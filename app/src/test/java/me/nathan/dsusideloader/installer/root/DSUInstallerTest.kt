@@ -1,5 +1,6 @@
 package me.nathan.dsusideloader.installer.root
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,5 +41,12 @@ class DSUInstallerTest {
         assertTrue(DSUInstaller.isPartitionSupported("system"))
         assertFalse(DSUInstaller.isPartitionSupported("boot"))
         assertFalse(DSUInstaller.isPartitionSupported("userdata"))
+    }
+
+    @Test
+    fun extractPartitionName_stripsDirectoryAndExtension() {
+        assertEquals("system", DSUInstaller.extractPartitionName("system.img"))
+        assertEquals("system", DSUInstaller.extractPartitionName("images/system.img"))
+        assertEquals("system_ext", DSUInstaller.extractPartitionName("a/b/system_ext.img"))
     }
 }

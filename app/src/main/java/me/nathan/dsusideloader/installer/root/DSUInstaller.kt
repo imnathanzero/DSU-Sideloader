@@ -15,9 +15,7 @@ import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import me.nathan.dsusideloader.model.DSUInstallationSource
 import me.nathan.dsusideloader.model.ImagePartition
 import me.nathan.dsusideloader.model.Type
@@ -80,6 +78,9 @@ class DSUInstaller(
             "scratch",
         )
 
+        internal fun extractPartitionName(entryName: String): String =
+            entryName.substringBeforeLast(".").substringAfterLast("/")
+
         internal fun isPartitionSupported(partitionName: String): Boolean =
             !UNSUPPORTED_PARTITIONS.contains(partitionName)
 
@@ -87,8 +88,7 @@ class DSUInstaller(
             if (!name.endsWith(".img")) {
                 return false
             }
-            val partitionName = name.substringBeforeLast(".").substringAfterLast("/")
-            return isPartitionSupported(partitionName)
+            return isPartitionSupported(extractPartitionName(name))
         }
     }
 
@@ -126,7 +126,7 @@ class DSUInstaller(
                 prevInstalledSize = installedSize
                 publishProgress(installedSize, partitionSize, partition)
             }
-            runBlocking { delay(100) }
+            Thread.sleep(100)
         }
         if (!closePartition()) {
             Log.e(tag, "Failed to install $partition partition")
@@ -214,7 +214,7 @@ class DSUInstaller(
     private fun installImageFromAnEntry(entry: ZipEntry, inputStream: InputStream) {
         val fileName = entry.name
         Log.d(tag, "Installing: $fileName")
-        val partitionName = fileName.substring(0, fileName.length - 4)
+        val partitionName = extractPartitionName(fileName)
         val uncompressedSize = entry.size
         installImage(partitionName, uncompressedSize, inputStream)
     }
