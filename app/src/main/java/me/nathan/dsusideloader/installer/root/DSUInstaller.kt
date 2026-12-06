@@ -94,7 +94,7 @@ class DSUInstaller(
         if (!name.endsWith(".img")) {
             return false
         }
-        val partitionName = name.substringAfterLast(".")
+        val partitionName = name.substringBeforeLast(".").substringAfterLast("/")
         return isPartitionSupported(partitionName)
     }
 
