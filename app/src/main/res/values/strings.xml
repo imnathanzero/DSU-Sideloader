@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">DSU Sideloader</string>
+    <string name="home">Home</string>
 
     <!--
         Home screen
@@ -130,7 +131,7 @@
     <string name="what_is_dsu">What is DSU?</string>
     <string name="what_is_dsu_description">DSU (Dynamic System Updates) is a feature introduced in Android 10 that allow developers to test Android system images without touching device partitions, with Android 11, DSU can also replace multiple partitions.</string>
     <string name="view_docs">View docs</string>
-    <string name="learn_more">Learn more</string>
+    <string name="learn_more">DSU overview</string>
 
     <!--
         Settings screen
@@ -145,6 +146,9 @@
     <string name="builtin_installer_description">Faster, use internal APIs to install images directly</string>
     <string name="requires_root">Requires root</string>
 
+    <string name="preserve_userdata_title">Preserve userdata</string>
+    <string name="preserve_userdata_description">Do not wipe or reallocate userdata when updating an installed DSU</string>
+
     <string name="unmount_sd_title">Unmount SD</string>
     <string name="unmount_sd_description">Temporary unmount sd when installing</string>
 
@@ -158,9 +162,6 @@
     <string name="full_logcat_logging_description">Logs section will capture logs with no filters, may degrade app performance</string>
 
     <string name="keep_screen_on">Keep screen on</string>
-
-    <string name="preserve_userdata_title">Preserve userdata</string>
-    <string name="preserve_userdata_description">Do not wipe or reallocate userdata when updating an installed DSU</string>
 
     <string name="developer_options">Developer options</string>
 
@@ -239,4 +240,6 @@
 
     <string name="close_app">Close app</string>
     <string name="close_app_question">Close app?</string>
+    <string name="navigate_back">Navigate back</string>
+    <string name="no_libraries_found">No open-source libraries found.</string>
 </resources>

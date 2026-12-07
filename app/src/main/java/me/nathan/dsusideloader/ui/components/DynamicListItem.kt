@@ -1,7 +1,9 @@
 package me.nathan.dsusideloader.ui.components
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -10,15 +12,20 @@ fun DynamicListItem(
     currentValue: Int,
     content: @Composable () -> Unit,
 ) {
-    val shape = when (currentValue) {
-        0 -> RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
-        listLength -> RoundedCornerShape(bottomEnd = 10.dp, bottomStart = 10.dp)
-        else -> RoundedCornerShape(0.dp)
-    }
-    CardBox(
-        addPadding = false,
-        roundedCornerShape = shape,
+    val shape = segmentedItemShape(
+        index = currentValue,
+        count = listLength + 1,
+    )
+    Box(
+        modifier = Modifier.padding(
+            bottom = if (currentValue < listLength) 2.dp else 0.dp,
+        ),
     ) {
-        content()
+        CardBox(
+            addPadding = false,
+            roundedCornerShape = shape,
+        ) {
+            content()
+        }
     }
 }

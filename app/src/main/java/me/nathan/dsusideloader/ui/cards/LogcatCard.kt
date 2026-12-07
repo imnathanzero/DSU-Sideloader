@@ -22,9 +22,9 @@ fun LogcatCard(
     logs: String,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.inverseOnSurface,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .fillMaxWidth()
             .height(400.dp),
     ) {

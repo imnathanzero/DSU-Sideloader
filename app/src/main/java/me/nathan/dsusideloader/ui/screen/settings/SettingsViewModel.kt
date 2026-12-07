@@ -11,6 +11,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.nathan.dsusideloader.core.BaseViewModel
@@ -39,13 +40,16 @@ class SettingsViewModel @Inject constructor(
             }
         }
 
-        if (session.isRoot()) {
-            _uiState.update { it.copy(isRoot = true) }
-        }
+        _uiState.update { it.copy(isRoot = session.isRoot()) }
     }
 
     init {
         reloadPreferences()
+        viewModelScope.launch {
+            session.operationMode.collectLatest {
+                _uiState.update { it.copy(isRoot = session.isRoot()) }
+            }
+        }
     }
 
     fun togglePreference(preference: String, value: Boolean) {

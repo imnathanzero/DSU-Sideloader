@@ -9,13 +9,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -23,6 +27,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,6 +37,8 @@ fun ApplicationScreen(
     verticalArrangement: Arrangement.HorizontalOrVertical = Arrangement.spacedBy(0.dp),
     columnContent: Boolean = true,
     enableDefaultScrollBehavior: Boolean = true,
+    hasBottomNavigationBar: Boolean = false,
+    bottomContentPadding: Dp = 0.dp,
     topBar: @Composable (TopAppBarScrollBehavior) -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     outsideContent: @Composable (PaddingValues) -> Unit = {},
@@ -51,15 +58,27 @@ fun ApplicationScreen(
         .only(WindowInsetsSides.Vertical)
         .asPaddingValues()
 
-    Surface {
+    val scaffoldWindowInsets =
+        if (hasBottomNavigationBar) {
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        }
+
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+
+    Surface(color = containerColor) {
         Scaffold(
             modifier = scrollBehaviorModifier
                 .fillMaxSize(),
+            containerColor = containerColor,
+            contentWindowInsets = scaffoldWindowInsets,
             topBar = { topBar(scrollBehavior) },
             bottomBar = { bottomBar() },
             content = { innerPadding ->
                 val scrollModifier =
                     if (enableDefaultScrollBehavior) Modifier.verticalScroll(rememberScrollState()) else Modifier
+                val bottomSpacerHeight = innerPadding.calculateBottomPadding() + bottomContentPadding + 12.dp
                 if (columnContent) {
                     Column(
                         modifier = modifier
@@ -68,12 +87,15 @@ fun ApplicationScreen(
                         verticalArrangement = verticalArrangement,
                     ) {
                         content()
-                        Spacer(modifier = Modifier.padding(innerPadding.calculateBottomPadding()))
+                        Spacer(modifier = Modifier.height(bottomSpacerHeight))
                     }
                 } else {
-                    Surface(modifier = modifier.padding(top = innerPadding.calculateTopPadding())) {
+                    Surface(
+                        modifier = modifier.padding(top = innerPadding.calculateTopPadding()),
+                        color = containerColor,
+                    ) {
                         content()
-                        Spacer(modifier = Modifier.padding(innerPadding.calculateBottomPadding()))
+                        Spacer(modifier = Modifier.height(bottomSpacerHeight))
                     }
                 }
             },

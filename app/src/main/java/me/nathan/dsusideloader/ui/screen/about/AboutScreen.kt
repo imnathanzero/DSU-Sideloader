@@ -18,8 +18,7 @@ import me.nathan.dsusideloader.R
 import me.nathan.dsusideloader.ui.cards.AppInfoCard
 import me.nathan.dsusideloader.ui.components.ApplicationScreen
 import me.nathan.dsusideloader.ui.components.PreferenceItem
-import me.nathan.dsusideloader.ui.components.SimpleCard
-import me.nathan.dsusideloader.ui.components.Title
+import me.nathan.dsusideloader.ui.components.SegmentedColumn
 import me.nathan.dsusideloader.ui.components.TopBar
 import me.nathan.dsusideloader.ui.screen.Destinations
 
@@ -64,7 +63,7 @@ fun AboutScreen(
     }
 
     ApplicationScreen(
-        modifier = Modifier.padding(start = 10.dp, end = 10.dp),
+        modifier = Modifier.padding(horizontal = 16.dp),
         topBar = {
             TopBar(
                 barTitle = stringResource(id = R.string.about),
@@ -76,53 +75,64 @@ fun AboutScreen(
         AppInfoCard(
             onClickImage = { aboutViewModel.onClickImage() },
         )
-        Title(
-            stringResource(id = R.string.application),
-            modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+        SegmentedColumn(
+            title = stringResource(id = R.string.application),
+            items = listOf(
+                {
+                    PreferenceItem(
+                        title = stringResource(id = R.string.github_repo),
+                        description = stringResource(id = R.string.github_repo_description),
+                        showArrow = true,
+                        onClick = { uriHandler.openUri(AboutLinks.REPOSITORY_URL) },
+                    )
+                },
+                {
+                    PreferenceItem(
+                        title = stringResource(id = R.string.libraries_title),
+                        description = stringResource(id = R.string.libraries_description),
+                        showArrow = true,
+                        onClick = { navigate(Destinations.Libraries) },
+                    )
+                },
+            ),
         )
-        SimpleCard(
-            addPadding = false,
-        ) {
-            PreferenceItem(
-                title = stringResource(id = R.string.github_repo),
-                description = stringResource(id = R.string.github_repo_description),
-                onClick = { uriHandler.openUri(AboutLinks.REPOSITORY_URL) },
-            )
-            PreferenceItem(
-                title = stringResource(id = R.string.libraries_title),
-                description = stringResource(id = R.string.libraries_description),
-                onClick = { navigate(Destinations.Libraries) },
-            )
-        }
-        Title(
-            stringResource(id = R.string.collaborators),
-            modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+        val translators = stringResource(id = R.string.translators_list)
+        SegmentedColumn(
+            title = stringResource(id = R.string.collaborators),
+            items = buildList {
+                add {
+                    PreferenceItem(
+                        title = "VegaBobo",
+                        description = stringResource(id = R.string.role_developer),
+                        showArrow = true,
+                        onClick = { uriHandler.openUri(AboutLinks.VEGABOBO_GITHUB) },
+                    )
+                }
+                add {
+                    PreferenceItem(
+                        title = "WSTxda",
+                        description = stringResource(id = R.string.role_design_icon),
+                        showArrow = true,
+                        onClick = { uriHandler.openUri(AboutLinks.WSTXDA_GITHUB) },
+                    )
+                }
+                if (translators.isNotEmpty() && translators != "translators_list") {
+                    add {
+                        PreferenceItem(
+                            title = stringResource(id = R.string.translators_title),
+                            description = translators,
+                        )
+                    }
+                }
+                add {
+                    PreferenceItem(
+                        title = stringResource(id = R.string.contributors_title),
+                        description = stringResource(id = R.string.contributors_text),
+                        showArrow = true,
+                        onClick = { uriHandler.openUri(AboutLinks.CONTRIBUTORS_URL) },
+                    )
+                }
+            },
         )
-        SimpleCard(
-            addPadding = false,
-        ) {
-            PreferenceItem(
-                title = "VegaBobo",
-                description = stringResource(id = R.string.role_developer),
-                onClick = { uriHandler.openUri(AboutLinks.VEGABOBO_GITHUB) },
-            )
-            PreferenceItem(
-                title = "WSTxda",
-                description = stringResource(id = R.string.role_design_icon),
-                onClick = { uriHandler.openUri(AboutLinks.WSTXDA_GITHUB) },
-            )
-            val translators = stringResource(id = R.string.translators_list)
-            if (translators.isNotEmpty() && translators != "translators_list") {
-                PreferenceItem(
-                    title = stringResource(id = R.string.translators_title),
-                    description = stringResource(id = R.string.translators_list),
-                )
-            }
-            PreferenceItem(
-                title = stringResource(id = R.string.contributors_title),
-                description = stringResource(id = R.string.contributors_text),
-                onClick = { uriHandler.openUri(AboutLinks.CONTRIBUTORS_URL) },
-            )
-        }
     }
 }
