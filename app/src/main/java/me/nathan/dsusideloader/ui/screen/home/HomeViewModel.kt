@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -60,7 +61,7 @@ class HomeViewModel @Inject constructor(
     var logger: LogcatDiagnostic? = null
 
     private val allocPercentage = DevicePropUtils.getGsidBinaryAllowedPerc()
-    val allocPercentageInt = String.format("%.0f", allocPercentage * 100).toInt()
+    val allocPercentageInt = (allocPercentage * 100).roundToInt()
 
     private val storageStats = StorageUtils.getAllocInfo(allocPercentage)
     private val hasAvailableStorage = storageStats.first
@@ -158,7 +159,7 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(shouldKeepScreenOn = shouldKeepScreenOn) }
 
             disabledStorageCheck = readBoolPref(AppPrefs.DISABLE_STORAGE_CHECK)
-            Log.d(tag, "disabledStorageCheck: $shouldKeepScreenOn")
+            Log.d(tag, "disabledStorageCheck: $disabledStorageCheck")
         }
     }
 
@@ -295,7 +296,7 @@ class HomeViewModel @Inject constructor(
             "SDK: Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})\n" +
             "$session\n" +
             "Package: ${BuildConfig.APPLICATION_ID}\n" +
-            "Version: ${BuildConfig.VERSION_NAME} - ${BuildConfig.VERSION_CODE} (${BuildConfig.BUILD_TYPE}})\n" +
+            "Version: ${BuildConfig.VERSION_NAME} - ${BuildConfig.VERSION_CODE} (${BuildConfig.BUILD_TYPE})\n" +
             "checkDynamicPartitions: $checkDynamicPartitions\n" +
             "checkUnavaiableStorage: $checkUnavaiableStorage\n" +
             "checkReadLogsPermission: $checkReadLogsPermission\n" +
@@ -340,10 +341,13 @@ class HomeViewModel @Inject constructor(
 
     fun onClickDiscardGsiAndStartInstallation() {
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
+        installationJob = Job()
         PrivilegedProvider.run {
             remove()
             forceStopPackage("com.android.dynsystem")
-            startDSUInstallation()
+            viewModelScope.launch(Dispatchers.IO + installationJob) {
+                startInstallation()
+            }
         }
     }
 
@@ -394,7 +398,11 @@ class HomeViewModel @Inject constructor(
             "disabledStorageCheck: $disabledStorageCheck, selectedSize: $selectedSize, maximumAllowedForAllocation: $maximumAllowedForAllocation",
         )
 
-        if (!disabledStorageCheck && selectedSize.isNotEmpty() && selectedSize.toInt() > maximumAllowedForAllocation) {
+        val selectedSizeValue = selectedSize.toLongOrNull()
+        if (!disabledStorageCheck &&
+            selectedSize.isNotEmpty() &&
+            (selectedSizeValue == null || selectedSizeValue > maximumAllowedForAllocation)
+        ) {
             val fixedSize =
                 FilenameUtils.appendToDigitsToString("$maximumAllowedForAllocation", "GB")
             updateUserdataCard {
@@ -432,7 +440,7 @@ class HomeViewModel @Inject constructor(
 
     fun onFileSelectionResult(uri: Uri) {
         val filename = FilenameUtils.queryName(application.contentResolver, uri)
-        val extension = filename.substringAfterLast(".", "")
+        val extension = filename.substringAfterLast(".", "").lowercase()
         val supportedFiles = arrayListOf("gz", "xz", "img", "gzip")
 
         // DSU packages (zip files), are only supported in R+
