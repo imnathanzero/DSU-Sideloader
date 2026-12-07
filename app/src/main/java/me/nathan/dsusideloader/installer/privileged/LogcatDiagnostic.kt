@@ -14,7 +14,9 @@ class LogcatDiagnostic(
 ) {
 
     private val tag = this.javaClass.simpleName
-    var logs = ""
+    private val logBuffer = StringBuilder()
+    val logs: String
+        get() = synchronized(logBuffer) { logBuffer.toString() }
     val isLogging = AtomicBoolean(false)
     var shouldLogEverything = false
 
@@ -22,7 +24,9 @@ class LogcatDiagnostic(
         if (isLogging.get()) {
             destroy()
         }
-        logs = ""
+        synchronized(logBuffer) {
+            logBuffer.setLength(0)
+        }
         isLogging.set(true)
         Log.d(tag, "startLogging(), logEveryting: $shouldLogEverything, isLogging: ${isLogging.get()}")
         CmdRunner.run("logcat -c")
@@ -33,8 +37,10 @@ class LogcatDiagnostic(
                 "logcat -v tag gsid:* *:S DynamicSystemService:* *:S DynamicSystemInstallationService:* *:S DynSystemInstallationService:* *:S"
             }
         CmdRunner.runReadEachLine(logCmd) {
-            if (logs.isEmpty()) {
-                logs = "$prependString\n"
+            synchronized(logBuffer) {
+                if (logBuffer.isEmpty()) {
+                    logBuffer.append(prependString).append('\n')
+                }
             }
 
             if (it.contains("DynamicSystemService") && it.contains("startInstallation")) {
@@ -46,7 +52,9 @@ class LogcatDiagnostic(
                 return@runReadEachLine
             }
 
-            logs += "$it\n"
+            synchronized(logBuffer) {
+                logBuffer.append(it).append('\n')
+            }
             onLogLineReceived()
 
             /**
@@ -55,6 +63,7 @@ class LogcatDiagnostic(
             if (it.contains("We are already running in DynamicSystem")) {
                 onInstallationError(InstallationStep.ERROR_ALREADY_RUNNING_DYN_OS, it)
                 destroy()
+                return@runReadEachLine
             }
 
             /**
