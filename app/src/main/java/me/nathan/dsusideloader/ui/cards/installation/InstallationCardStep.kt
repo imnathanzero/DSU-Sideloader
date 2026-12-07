@@ -22,6 +22,7 @@ fun InstallationCardStep(
     onClickCancelInstallation: () -> Unit,
     onClickDiscardInstalledGsiAndInstall: () -> Unit,
     onClickDiscardDsu: () -> Unit,
+    onClickUpdateDsu: () -> Unit,
     onClickRebootToDynOS: () -> Unit,
     onClickViewLogs: () -> Unit,
     onClickViewCommands: () -> Unit,
@@ -39,8 +40,10 @@ fun InstallationCardStep(
                 text = stringResource(R.string.dsu_already_installed),
                 textFirstButton = stringResource(id = R.string.reboot_into_dsu),
                 onClickFirstButton = onClickRebootToDynOS,
-                textSecondButton = stringResource(id = R.string.discard),
-                onClickSecondButton = onClickDiscardDsu,
+                textSecondButton = stringResource(id = R.string.update_dsu),
+                onClickSecondButton = onClickUpdateDsu,
+                textThirdButton = stringResource(id = R.string.discard),
+                onClickThirdButton = onClickDiscardDsu,
             )
         InstallationStep.DSU_ALREADY_RUNNING_DYN_OS ->
             ProgressableCardContent(
@@ -183,7 +186,7 @@ fun InstallationCardStep(
             )
         InstallationStep.ERROR_CREATE_PARTITION ->
             ProgressableCardContent(
-                text = stringResource(R.string.failed_create_partition),
+                text = stringResource(R.string.failed_create_partition, uiState.errorText),
                 textSecondButton = stringResource(id = R.string.mreturn),
                 onClickSecondButton = onClickClear,
             )

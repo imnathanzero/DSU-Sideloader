@@ -118,6 +118,7 @@ fun Home(
                     onClickCancelInstallation = { homeViewModel.onClickCancel() },
                     onClickDiscardInstalledGsiAndInstall = { homeViewModel.onClickDiscardGsiAndStartInstallation() },
                     onClickDiscardDsu = { homeViewModel.showDiscardSheet() },
+                    onClickUpdateDsu = { homeViewModel.onClickUpdateDsu() },
                     onClickRebootToDynOS = { homeViewModel.onClickRebootToDynOS() },
                     onClickViewLogs = { homeViewModel.showLogsWarning() },
                     onClickViewCommands = { navigate(Destinations.ADBInstallation) },

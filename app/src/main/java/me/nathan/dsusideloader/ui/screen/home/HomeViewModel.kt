@@ -206,6 +206,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO + installationJob) {
             session.preferences.isUnmountSdCard = readBoolPref(AppPrefs.UMOUNT_SD)
             session.preferences.useBuiltinInstaller = readBoolPref(AppPrefs.USE_BUILTIN_INSTALLER)
+            session.preferences.preserveUserdata = readBoolPref(AppPrefs.PRESERVE_USERDATA)
             Preparation(
                 storageManager = storageManager,
                 session = session,
@@ -261,6 +262,7 @@ class HomeViewModel @Inject constructor(
             onCreatePartition = this::onCreatePartition,
             onInstallationStepUpdate = this::onStepUpdate,
             onInstallationSuccess = this::onRootInstallationSuccess,
+            preserveUserdata = session.preferences.preserveUserdata,
         ).invoke()
     }
 
@@ -339,6 +341,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onClickUpdateDsu() = resetInstallationCard()
+
     fun onClickDiscardGsiAndStartInstallation() {
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
         installationJob = Job()
@@ -352,24 +356,30 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onClickDiscardGsi() {
+        dismissSheet()
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
         PrivilegedProvider.run {
             remove()
             forceStopPackage("com.android.dynsystem")
-            dismissSheet()
             resetInstallationCard()
         }
     }
 
     fun onClickRetryInstallation() {
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
-        startInstallation()
+        installationJob = Job()
+        viewModelScope.launch(Dispatchers.IO + installationJob) {
+            startInstallation()
+        }
     }
 
     fun onClickUnmountSdCardAndRetry() {
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
         session.preferences.isUnmountSdCard = true
-        startInstallation()
+        installationJob = Job()
+        viewModelScope.launch(Dispatchers.IO + installationJob) {
+            startInstallation()
+        }
     }
 
     fun onClickSetSeLinuxPermissive() {

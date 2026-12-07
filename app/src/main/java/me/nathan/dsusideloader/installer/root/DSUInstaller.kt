@@ -47,6 +47,7 @@ class DSUInstaller(
     private val onCreatePartition: (partition: String) -> Unit,
     private val onInstallationStepUpdate: (step: InstallationStep) -> Unit,
     private val onInstallationSuccess: () -> Unit,
+    private val preserveUserdata: Boolean = false,
 ) : () -> Unit, DynamicSystemImpl() {
 
     private val tag = this.javaClass.simpleName
@@ -236,13 +237,15 @@ class DSUInstaller(
             onInstallationError(InstallationStep.ERROR_ALREADY_RUNNING_DYN_OS, "")
             return
         }
-        if (isInstalled) {
+        if (isInstalled && !preserveUserdata) {
             onInstallationError(InstallationStep.ERROR_REQUIRES_DISCARD_DSU, "")
             return
         }
         forceStopDSU()
         startInstallation(Constants.DEFAULT_SLOT)
-        installWritablePartition("userdata", userdataSize)
+        if (!preserveUserdata || !isInstalled) {
+            installWritablePartition("userdata", userdataSize)
+        }
         if (installationJob.isCancelled) {
             remove()
             return
@@ -328,7 +331,12 @@ class DSUInstaller(
                 "Failed to create $partition partition, error code: $result (check: IGsiService.INSTALL_*)",
             )
             installationJob.cancel()
-            onInstallationError(InstallationStep.ERROR_CREATE_PARTITION, partition)
+            val errorStep = if (result == IGsiService.INSTALL_ERROR_NO_SPACE) {
+                InstallationStep.ERROR_NO_AVAIL_STORAGE
+            } else {
+                InstallationStep.ERROR_CREATE_PARTITION
+            }
+            onInstallationError(errorStep, partition)
             return false
         }
         return true
