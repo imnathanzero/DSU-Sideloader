@@ -30,30 +30,32 @@ class FilenameUtils {
          * isn't guaranteed that will work with all kinds of path
          */
         fun getFilePath(uri: Uri, addQuotes: Boolean = false): String {
-            val input = uri.path.toString()
-            val safStorage = input.split("/document/")[1].replace("/tree/", "")
-            val path = safStorage.split(":")[1]
-            if (path.contains("/storage/emulated")) {
-                return if (addQuotes) "'file://'$path" else "file://$path"
+            return parseDocumentPath(uri.path.toString(), addQuotes)
+        }
+
+        internal fun parseDocumentPath(rawPath: String, addQuotes: Boolean = false): String {
+            val safStorage = rawPath.substringAfter("/document/", "").replace("/tree/", "")
+            if (safStorage.isEmpty() || !safStorage.contains(":")) {
+                val fallback = if (rawPath.startsWith("file://")) rawPath else "file://$rawPath"
+                return if (addQuotes) "'$fallback'" else fallback
             }
-            return if (safStorage.contains("primary")) {
-                val storagePath = "file:///storage/emulated/0/"
-                val finalPath = "$storagePath$path"
-                return if (addQuotes) "'$finalPath'" else finalPath
-            } else {
-                val storagePath = "file:///storage/"
-                val finalPath = storagePath + safStorage.replace(":", "/")
-                if (addQuotes) "'$finalPath'" else finalPath
+            val path = safStorage.substringAfter(":")
+            val finalPath = when {
+                path.contains("/storage/emulated") -> "file://$path"
+                safStorage.contains("primary") -> "file:///storage/emulated/0/$path"
+                else -> "file:///storage/${safStorage.replace(":", "/")}"
             }
+            return if (addQuotes) "'$finalPath'" else finalPath
         }
 
         fun queryName(resolver: ContentResolver, uri: Uri): String {
-            val returnCursor: Cursor = resolver.query(uri, null, null, null, null)!!
-            val nameIndex: Int = returnCursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            returnCursor.moveToFirst()
-            val name: String = returnCursor.getString(nameIndex)
-            returnCursor.close()
-            return name
+            resolver.query(uri, null, null, null, null)?.use { returnCursor: Cursor ->
+                val nameIndex: Int = returnCursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (nameIndex >= 0 && returnCursor.moveToFirst()) {
+                    return returnCursor.getString(nameIndex) ?: ""
+                }
+            }
+            return ""
         }
 
         fun getDigits(input: String): String {
