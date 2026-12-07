@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.nathan.dsusideloader.BuildConfig
+import me.nathan.dsusideloader.MainActivity
 import me.nathan.dsusideloader.core.BaseViewModel
 import me.nathan.dsusideloader.core.StorageManager
 import me.nathan.dsusideloader.installer.adb.AdbInstallationHandler
@@ -489,7 +490,7 @@ class HomeViewModel @Inject constructor(
         val intent = Intent()
         intent.setClassName(
             BuildConfig.APPLICATION_ID,
-            "${BuildConfig.APPLICATION_ID}.MainActivity",
+            MainActivity::class.java.name,
         )
         intent.flags += Intent.FLAG_ACTIVITY_NEW_TASK
         PrivilegedProvider.run {

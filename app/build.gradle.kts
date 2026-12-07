@@ -77,8 +77,12 @@ android {
                 "proguard-rules.pro"
             )
         }
+        getByName("debug") {
+            applicationIdSuffix = ".debug"
+        }
         create("miniDebug") {
             signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".debug"
             isDebuggable = true
             isMinifyEnabled = true
             isShrinkResources = true
@@ -86,6 +90,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+    sourceSets {
+        getByName("miniDebug") {
+            res.srcDir("src/debug/res")
         }
     }
     compileOptions {
