@@ -1,6 +1,7 @@
 package me.nathan.dsusideloader.preparation
 
 import android.net.Uri
+import java.io.InputStream
 import java.math.BigInteger
 import kotlinx.coroutines.Job
 import me.nathan.dsusideloader.core.StorageManager
@@ -16,6 +17,37 @@ class Preparation(
     private val onCanceled: () -> Unit,
     private val onPreparationFinished: (preparedDSU: DSUInstallationSource) -> Unit,
 ) : () -> Unit {
+
+    companion object {
+        internal fun readGzipIsize(inputStream: InputStream, fileSize: Long): Long {
+            if (fileSize < 4L) {
+                return -1L
+            }
+            var remaining = fileSize - 4L
+            while (remaining > 0L) {
+                val skipped = inputStream.skip(remaining)
+                if (skipped <= 0L) {
+                    if (inputStream.read() == -1) {
+                        return -1L
+                    }
+                    remaining -= 1L
+                } else {
+                    remaining -= skipped
+                }
+            }
+            val bytes = ByteArray(4)
+            var offset = 0
+            while (offset < 4) {
+                val read = inputStream.read(bytes, offset, 4 - offset)
+                if (read == -1) {
+                    return -1L
+                }
+                offset += read
+            }
+            bytes.reverse() // Little endian -> Big endian
+            return BigInteger(1, bytes).toLong()
+        }
+    }
 
     private val userSelectedFileUri = session.userSelection.selectedFileUri
 
@@ -128,12 +160,9 @@ class Preparation(
         // If the .gz is smaller than 3gb, then try returning the image size
         // by reading the lasts four bytes.
         if (fileSize < three_gb) {
-            val inputStream = storageManager.openInputStream(uri)
-            inputStream.skip(fileSize - 4)
-            val bytes = ByteArray(4)
-            inputStream.read(bytes)
-            bytes.reverse() // Little endian -> Big endian
-            val imageSize = BigInteger(1, bytes).toLong()
+            val imageSize = storageManager.openInputStream(uri).use { inputStream ->
+                readGzipIsize(inputStream, fileSize)
+            }
             // If the image size is LOWER than the compressed file, then
             // the image size must be wrong.
             if (imageSize > fileSize) {
