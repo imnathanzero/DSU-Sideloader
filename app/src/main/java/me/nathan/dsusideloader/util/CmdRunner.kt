@@ -3,12 +3,17 @@ package me.nathan.dsusideloader.util
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import java.io.BufferedReader
+import java.io.File
 import java.io.IOException
 import java.io.InputStreamReader
 
 object CmdRunner {
 
     var process: Process? = null
+
+    internal fun resolveShellBinary(androidShellExists: Boolean = File("/system/bin/sh").exists()): String {
+        return if (androidShellExists) "/system/bin/sh" else "/bin/sh"
+    }
 
     fun run(cmd: String): String {
         return if (Shell.getShell().isRoot) {
@@ -32,23 +37,25 @@ object CmdRunner {
     }
 
     private fun runCommand(cmd: String, onReceive: (String) -> Unit) {
-        process = ProcessBuilder("/bin/sh", "-c", cmd).start()
-        val bufferedReader = BufferedReader(InputStreamReader(process!!.inputStream))
+        val proc = ProcessBuilder(resolveShellBinary(), "-c", cmd).start()
+        process = proc
         try {
-            var line: String
-            while (bufferedReader.readLine().also { line = it ?: "" } != null) {
-                if (line.isNotEmpty()) onReceive(line)
+            BufferedReader(InputStreamReader(proc.inputStream)).use { bufferedReader ->
+                var line: String?
+                while (bufferedReader.readLine().also { line = it } != null) {
+                    if (!line.isNullOrEmpty()) onReceive(line!!)
+                }
             }
         } catch (_: IOException) {
         }
     }
 
     private fun runCommand(cmd: String): String {
-        var output = ""
+        val output = StringBuilder()
         runCommand(cmd) {
-            output += "$it\n"
+            output.append(it).append('\n')
         }
-        return output
+        return output.toString()
     }
 
     fun destroy() {
